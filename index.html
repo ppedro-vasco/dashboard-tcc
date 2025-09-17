@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Análise de Fake News</title>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --dark-bg: #1e1e2f;
+            --dark-card: #2b2d42;
+            --dark-text: #e4e4e7;
+            --gray: #8d99ae;
+            --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #141423, #1e1e2f);
+            color: var(--dark-text);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(120deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            padding: 0 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .kpi-card {
+            background: var(--dark-card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+        }
+
+        .kpi-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary), var(--secondary));
+        }
+
+        .kpi-card h3 {
+            font-size: 1rem;
+            color: var(--gray);
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .kpi-card span {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark-text);
+            display: block;
+        }
+
+        .kpi-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        main {
+            flex: 1;
+            padding: 0 2rem;
+        }
+
+        .chart-container {
+            background: var(--dark-card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .chart-container h2 {
+            font-size: 1.3rem;
+            margin-bottom: 1.2rem;
+            color: var(--dark-text);
+            text-align: center;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 0.5rem;
+        }
+
+        .chart-container canvas {
+            height: 400px !important;
+        }
+
+        footer {
+            background: #11111a;
+            color: var(--dark-text);
+            text-align: center;
+            padding: 1.5rem;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        footer p {
+            margin: 0.3rem 0;
+            opacity: 0.9;
+        }
+
+        .footer-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+                padding: 0 1rem;
+            }
+
+            main {
+                padding: 0 1rem;
+            }
+
+            .chart-container {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Dashboard: Análise da Percepção de Fake News</h1>
+        <p>Resultados da pesquisa sobre credibilidade de conteúdo em mídias sociais.</p>
+    </header>
+
+    <section class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-icon"><i class="fas fa-clipboard-list"></i></div>
+            <h3>Total de Respostas</h3>
+            <span id="kpi-total-respostas">...</span>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon"><i class="fas fa-users"></i></div>
+            <h3>Entrevistados Únicos</h3>
+            <span id="kpi-entrevistados-unicos">...</span>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon"><i class="fas fa-chart-line"></i></div>
+            <h3>Taxa de Acerto Geral</h3>
+            <span id="kpi-acuracia-geral">...</span>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon"><i class="fas fa-thumbs-down"></i></div>
+            <h3>Plataforma Menos Confiável</h3>
+            <span id="kpi-plataforma-menos-confiavel">...</span>
+        </div>
+    </section>
+
+    <main>
+        <div class="chart-container">
+            <h2>Ranking de Confiança por Plataforma Percebida</h2>
+            <canvas id="rankingConfiancaChart"></canvas>
+        </div>
+        <div class="chart-container">
+            <h2>Taxa de Acerto na Identificação por Faixa Etária</h2>
+            <canvas id="acuraciaPorIdadeChart"></canvas>
+        </div>
+    </main>
+
+    <footer>
+        <p class="footer-title">Trabalho de Conclusão de Curso</p>
+        <p>Análise da Percepção de Fake News em Mídias Sociais</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const CHART_COLORS = [
+                'rgba(75, 192, 192, 0.7)', 'rgba(255, 99, 132, 0.7)',
+                'rgba(255, 206, 86, 0.7)', 'rgba(54, 162, 235, 0.7)',
+                'rgba(153, 102, 255, 0.7)', 'rgba(255, 159, 64, 0.7)'
+            ];
+
+            async function carregarDados() {
+                try {
+                    const response = await fetch('dashboard_data.json');
+                    if (!response.ok) throw new Error("Erro ao carregar dados");
+                    const dados = await response.json();
+
+                    popularKPIs(dados);
+                    criarGraficoRankingConfianca(dados);
+                    criarGraficoAcuraciaPorIdade(dados);
+                } catch (err) {
+                    console.error(err);
+                }
+            }
+
+            function popularKPIs(dados) {
+                document.getElementById('kpi-total-respostas').textContent = dados.length;
+                const entrevistadosUnicos = new Set(dados.map(d => d.id_entrevistado)).size;
+                document.getElementById('kpi-entrevistados-unicos').textContent = entrevistadosUnicos;
+
+                const condicaoAcerto = d =>
+                ((d.conteudo_verdadeiro === false && [1, 2].includes(d.resposta_credibilidade_valor)) ||
+                    (d.conteudo_verdadeiro === true && [4, 5].includes(d.resposta_credibilidade_valor)));
+
+                const acertos = dados.filter(condicaoAcerto).length;
+                const acuracia = (acertos / dados.length) * 100;
+                document.getElementById('kpi-acuracia-geral').textContent = `${acuracia.toFixed(1)}%`;
+
+                const agrupado = dados.reduce((acc, d) => {
+                    if (!acc[d.plataforma_percebida]) acc[d.plataforma_percebida] = { soma: 0, count: 0 };
+                    acc[d.plataforma_percebida].soma += d.resposta_credibilidade_valor;
+                    acc[d.plataforma_percebida].count++;
+                    return acc;
+                }, {});
+                const medias = Object.entries(agrupado).map(([plat, v]) => ({ plat, media: v.soma / v.count }));
+                medias.sort((a, b) => a.media - b.media);
+                document.getElementById('kpi-plataforma-menos-confiavel').textContent = medias[0].plat;
+            }
+
+            function criarGraficoRankingConfianca(dados) {
+                const agrupado = dados.reduce((acc, d) => {
+                    if (!acc[d.plataforma_percebida]) acc[d.plataforma_percebida] = { soma: 0, count: 0 };
+                    acc[d.plataforma_percebida].soma += d.resposta_credibilidade_valor;
+                    acc[d.plataforma_percebida].count++;
+                    return acc;
+                }, {});
+                const medias = Object.entries(agrupado).map(([plat, v]) => ({ plat, media: v.soma / v.count }));
+
+                const ctx = document.getElementById('rankingConfiancaChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: medias.map(m => m.plat),
+                        datasets: [{
+                            label: 'Média de Credibilidade',
+                            data: medias.map(m => m.media),
+                            backgroundColor: 'rgba(67, 97, 238, 0.2)',
+                            borderColor: 'rgba(67, 97, 238, 1)',
+                            pointBackgroundColor: 'rgba(67, 97, 238, 1)'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            r: {
+                                beginAtZero: true,
+                                max: 5,
+                                ticks: { color: '#a1a1aa', stepSize: 1 },
+                                pointLabels: { color: '#e4e4e7' },
+                                grid: { color: 'rgba(255,255,255,0.1)' }
+                            }
+                        },
+                        plugins: { legend: { labels: { color: '#e4e4e7' } } }
+                    }
+                });
+            }
+
+            function criarGraficoAcuraciaPorIdade(dados) {
+                const agrupado = dados.reduce((acc, d) => {
+                    const idade = d.faixa_etaria;
+                    if (!acc[idade]) acc[idade] = { acertos: 0, total: 0 };
+                    const acertou = ((d.conteudo_verdadeiro === false && [1, 2].includes(d.resposta_credibilidade_valor)) ||
+                        (d.conteudo_verdadeiro === true && [4, 5].includes(d.resposta_credibilidade_valor)));
+                    if (acertou) acc[idade].acertos++;
+                    acc[idade].total++;
+                    return acc;
+                }, {});
+                const acuracias = Object.entries(agrupado).map(([idade, v]) => ({
+                    idade,
+                    taxa: v.acertos / v.total
+                }));
+
+                const ctx = document.getElementById('acuraciaPorIdadeChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: acuracias.map(a => a.idade),
+                        datasets: [{
+                            label: 'Taxa de Acerto',
+                            data: acuracias.map(a => a.taxa),
+                            backgroundColor: CHART_COLORS
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 1,
+                                ticks: {
+                                    color: '#a1a1aa',
+                                    callback: value => `${(value * 100).toFixed(0)}%`
+                                },
+                                grid: { color: 'rgba(255,255,255,0.1)' }
+                            },
+                            x: {
+                                ticks: { color: '#a1a1aa' },
+                                grid: { display: false }
+                            }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+
+            carregarDados();
+        });
+    </script>
+</body>
+
+</html>
